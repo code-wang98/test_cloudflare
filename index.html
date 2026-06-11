@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的数据看板</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        pre { background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto; }
+        button { padding: 8px 16px; font-size: 16px; cursor: pointer; }
+        #loading { color: #666; }
+    </style>
+</head>
+<body>
+    <h1>天气查询</h1>
+    <button id="fetchBtn">查询北京天气</button>
+    <div id="loading" style="display: none;">加载中...</div>
+    <div id="result"></div>
+
+    <script>
+        const fetchBtn = document.getElementById('fetchBtn');
+        const loadingDiv = document.getElementById('loading');
+        const resultDiv = document.getElementById('result');
+
+        fetchBtn.addEventListener('click', async () => {
+            loadingDiv.style.display = 'block';
+            resultDiv.innerHTML = '';
+            try {
+                // 🔑 关键点：请求的是我们自己的 /api/proxy 路径
+                const response = await fetch('/api/proxy?city=Beijing');
+                if (!response.ok) throw new Error('请求失败');
+                const data = await response.json();
+                resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<p style="color: red;">错误: ${error.message}</p>`;
+            } finally {
+                loadingDiv.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
